@@ -19,11 +19,20 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
         onPress={() => setIsOpen((value) => !value)}>
         <ThemedView type="backgroundElement" style={styles.button}>
           <SymbolView
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            name={'chevron.right' as any}
             size={14}
             weight="bold"
             tintColor={theme.text}
             style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
+            fallback={
+              <ThemedText
+                themeColor="textSecondary"
+                style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }}
+              >
+                ›
+              </ThemedText>
+            }
           />
         </ThemedView>
 

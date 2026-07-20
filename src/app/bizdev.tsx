@@ -1,180 +1,422 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  useColorScheme,
+  SafeAreaView,
+} from 'react-native';
+import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
+import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+type MarketSummary = {
+  total: number;
+  gainers: number;
+  losers: number;
+  unchanged: number;
+  avgChange: number;
+  topGainer: StockItem | null;
+  topLoser: StockItem | null;
+};
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+function computeSummary(items: StockItem[]): MarketSummary {
+  let gainers = 0, losers = 0, unchanged = 0, sumPct = 0;
+  let topGainer: StockItem | null = null;
+  let topLoser: StockItem | null = null;
+
+  for (const s of items) {
+    const pct = parsePct(s.changePercent);
+    sumPct += pct;
+    if (pct > 0) {
+      gainers++;
+      if (!topGainer || pct > parsePct(topGainer.changePercent)) topGainer = s;
+    } else if (pct < 0) {
+      losers++;
+      if (!topLoser || pct < parsePct(topLoser.changePercent)) topLoser = s;
+    } else {
+      unchanged++;
+    }
+  }
+
+  return {
+    total: items.length,
+    gainers,
+    losers,
+    unchanged,
+    avgChange: items.length ? sumPct / items.length : 0,
+    topGainer,
+    topLoser,
   };
-  const theme = useTheme();
+}
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+function StatCard({
+  label,
+  value,
+  accent,
+  colors,
+}: {
+  label: string;
+  value: string;
+  accent?: string;
+  colors: ThemeColors;
+}) {
+  return (
+    <View style={[statStyles.card, { backgroundColor: colors.backgroundElement }]}>
+      <Text style={[statStyles.value, { color: accent ?? colors.text }]}>{value}</Text>
+      <Text style={[statStyles.label, { color: colors.textSecondary }]}>{label}</Text>
+    </View>
+  );
+}
+
+const statStyles = StyleSheet.create({
+  card: {
+    flex: 1,
+    borderRadius: Spacing.two,
+    padding: Spacing.three,
+    alignItems: 'center',
+    gap: 4,
+  },
+  value: { fontSize: 20, fontFamily: Fonts.mono, fontWeight: '700' },
+  label: { fontSize: 12, fontFamily: Fonts.sans, textAlign: 'center' },
+});
+
+function SentimentBar({
+  gainers,
+  losers,
+  unchanged,
+  total,
+  colors,
+}: {
+  gainers: number;
+  losers: number;
+  unchanged: number;
+  total: number;
+  colors: ThemeColors;
+}) {
+  if (total === 0) return null;
+  const gPct = (gainers / total) * 100;
+  const lPct = (losers / total) * 100;
+  const uPct = (unchanged / total) * 100;
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <View style={[sentStyles.wrap, { backgroundColor: colors.backgroundElement }]}>
+      <Text style={[sentStyles.title, { color: colors.text }]}>احساس بازار</Text>
+      <View style={sentStyles.bar}>
+        <View style={[sentStyles.seg, { flex: gPct, backgroundColor: Brand.stockGreen }]} />
+        <View style={[sentStyles.seg, { flex: uPct, backgroundColor: colors.textSecondary }]} />
+        <View style={[sentStyles.seg, { flex: lPct, backgroundColor: '#E5484D' }]} />
+      </View>
+      <View style={sentStyles.legend}>
+        <View style={sentStyles.legendItem}>
+          <View style={[sentStyles.dot, { backgroundColor: Brand.stockGreen }]} />
+          <Text style={[sentStyles.legendText, { color: colors.textSecondary }]}>
+            مثبت {gainers}
+          </Text>
+        </View>
+        <View style={sentStyles.legendItem}>
+          <View style={[sentStyles.dot, { backgroundColor: colors.textSecondary }]} />
+          <Text style={[sentStyles.legendText, { color: colors.textSecondary }]}>
+            صفر {unchanged}
+          </Text>
+        </View>
+        <View style={sentStyles.legendItem}>
+          <View style={[sentStyles.dot, { backgroundColor: '#E5484D' }]} />
+          <Text style={[sentStyles.legendText, { color: colors.textSecondary }]}>
+            منفی {losers}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
+const sentStyles = StyleSheet.create({
+  wrap: { borderRadius: Spacing.two, padding: Spacing.three, gap: Spacing.two },
+  title: { fontFamily: Fonts.sans, fontSize: 15, textAlign: 'right' },
+  bar: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 2 },
+  seg: { borderRadius: 5 },
+  legend: { flexDirection: 'row-reverse', gap: Spacing.three },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  legendText: { fontSize: 12, fontFamily: Fonts.sans },
+});
+
+function RankRow({
+  item,
+  rank,
+  colors,
+}: {
+  item: StockItem;
+  rank: number;
+  colors: ThemeColors;
+}) {
+  const pct = parsePct(item.changePercent);
+  const up = pct >= 0;
+  const accentColor = up ? Brand.stockGreen : '#E5484D';
+
+  return (
+    <View style={[rankStyles.row, { backgroundColor: colors.backgroundElement }]}>
+      <View style={[rankStyles.rankBadge, { backgroundColor: colors.backgroundSelected }]}>
+        <Text style={[rankStyles.rankNum, { color: colors.textSecondary }]}>{rank}</Text>
+      </View>
+      <View style={rankStyles.info}>
+        <Text style={[rankStyles.name, { color: colors.text }]}>{item.name}</Text>
+        <Text style={[rankStyles.price, { color: colors.textSecondary }]}>
+          {formatPrice(item.closingPrice)} ریال
+        </Text>
+      </View>
+      <View style={[rankStyles.badge, { backgroundColor: up ? '#1a3d2b' : '#3d1a1a' }]}>
+        <Text style={[rankStyles.pct, { color: accentColor }]}>
+          {up ? '▲' : '▼'} {Math.abs(pct).toFixed(2)}٪
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const rankStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: Spacing.two,
+    padding: Spacing.two,
+    marginBottom: Spacing.two,
+    gap: Spacing.two,
+  },
+  rankBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rankNum: { fontSize: 13, fontFamily: Fonts.mono, fontWeight: '700' },
+  info: { flex: 1, alignItems: 'flex-end', gap: 2 },
+  name: { fontSize: 15, fontFamily: Fonts.sans },
+  price: { fontSize: 12, fontFamily: Fonts.mono },
+  badge: { borderRadius: Spacing.one, paddingHorizontal: Spacing.two, paddingVertical: 4 },
+  pct: { fontSize: 13, fontFamily: Fonts.mono, fontWeight: '700' },
+});
+
+function SectionHeader({ title, colors }: { title: string; colors: ThemeColors }) {
+  return (
+    <Text style={[sectionStyles.title, { color: colors.text }]}>{title}</Text>
+  );
+}
+
+const sectionStyles = StyleSheet.create({
+  title: { fontSize: 16, fontFamily: Fonts.sans, textAlign: 'right', marginBottom: Spacing.two },
+});
+
+export default function BizDevScreen() {
+  const scheme = useColorScheme() ?? 'dark';
+  const colors = Colors[scheme];
+
+  const [stocks, setStocks] = useState<StockItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setError(false);
+      const data = await fetchWatchlist();
+      setStocks(data);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const interval = setInterval(load, 60_000);
+    return () => clearInterval(interval);
+  }, [load]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    load();
+  };
+
+  const summary = computeSummary(stocks);
+  const byPct = [...stocks].sort((a, b) => parsePct(b.changePercent) - parsePct(a.changePercent));
+  const gainers = byPct.filter((s) => parsePct(s.changePercent) > 0);
+  const losers = [...byPct].reverse().filter((s) => parsePct(s.changePercent) < 0);
+
+  const avgUp = summary.avgChange >= 0;
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: BottomTabInset + Spacing.four },
+        ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Brand.bizBlue}
+          />
+        }
+      >
+        <View style={{ maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center' }}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>تحلیل کسب‌وکار</Text>
+            <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+              خلاصه وضعیت بازار سرمایه
+            </Text>
+          </View>
+
+          {error && (
+            <View style={[styles.errorBox, { backgroundColor: colors.backgroundElement }]}>
+              <Text style={{ color: colors.textSecondary, textAlign: 'right', fontFamily: Fonts.sans }}>
+                خطا در دریافت داده. برای تلاش دوباره پایین بکشید.
+              </Text>
+            </View>
+          )}
+
+          {!loading && stocks.length > 0 && (
+            <>
+              {/* Stats row */}
+              <View style={styles.statsRow}>
+                <StatCard
+                  label="میانگین تغییر"
+                  value={`${avgUp ? '▲' : '▼'} ${Math.abs(summary.avgChange).toFixed(2)}٪`}
+                  accent={avgUp ? Brand.stockGreen : '#E5484D'}
+                  colors={colors}
                 />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+                <StatCard
+                  label="تعداد نمادها"
+                  value={String(summary.total)}
+                  colors={colors}
+                />
+                <StatCard
+                  label="مثبت / منفی"
+                  value={`${summary.gainers} / ${summary.losers}`}
+                  accent={Brand.bizBlue}
+                  colors={colors}
+                />
+              </View>
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
+              {/* Sentiment bar */}
+              <SentimentBar
+                gainers={summary.gainers}
+                losers={summary.losers}
+                unchanged={summary.unchanged}
+                total={summary.total}
+                colors={colors}
               />
-            </ThemedView>
-          </Collapsible>
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+              {/* Top gainer / loser highlight */}
+              {(summary.topGainer || summary.topLoser) && (
+                <View style={styles.highlightRow}>
+                  {summary.topGainer && (
+                    <View
+                      style={[styles.highlight, { backgroundColor: '#1a3d2b', flex: 1 }]}
+                    >
+                      <Text style={[styles.highlightLabel, { color: Brand.stockGreen }]}>
+                        بیشترین رشد
+                      </Text>
+                      <Text style={[styles.highlightName, { color: colors.text }]}>
+                        {summary.topGainer.name}
+                      </Text>
+                      <Text style={[styles.highlightPct, { color: Brand.stockGreen }]}>
+                        ▲ {Math.abs(parsePct(summary.topGainer.changePercent)).toFixed(2)}٪
+                      </Text>
+                    </View>
+                  )}
+                  {summary.topLoser && (
+                    <View
+                      style={[styles.highlight, { backgroundColor: '#3d1a1a', flex: 1 }]}
+                    >
+                      <Text style={[styles.highlightLabel, { color: '#E5484D' }]}>
+                        بیشترین افت
+                      </Text>
+                      <Text style={[styles.highlightName, { color: colors.text }]}>
+                        {summary.topLoser.name}
+                      </Text>
+                      <Text style={[styles.highlightPct, { color: '#E5484D' }]}>
+                        ▼ {Math.abs(parsePct(summary.topLoser.changePercent)).toFixed(2)}٪
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+              {/* Gainers ranking */}
+              {gainers.length > 0 && (
+                <View style={styles.section}>
+                  <SectionHeader title="برترین رشدها" colors={colors} />
+                  {gainers.map((s, i) => (
+                    <RankRow key={s.code} item={s} rank={i + 1} colors={colors} />
+                  ))}
+                </View>
+              )}
 
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+              {/* Losers ranking */}
+              {losers.length > 0 && (
+                <View style={styles.section}>
+                  <SectionHeader title="بیشترین افت‌ها" colors={colors} />
+                  {losers.map((s, i) => (
+                    <RankRow key={s.code} item={s} rank={i + 1} colors={colors} />
+                  ))}
+                </View>
+              )}
+
+              {/* All stocks by price */}
+              <View style={styles.section}>
+                <SectionHeader title="همه نمادها — بر اساس قیمت" colors={colors} />
+                {[...stocks]
+                  .sort((a, b) => (b.closingPrice ?? 0) - (a.closingPrice ?? 0))
+                  .map((s, i) => (
+                    <RankRow key={s.code} item={s} rank={i + 1} colors={colors} />
+                  ))}
+              </View>
+            </>
+          )}
+
+          {loading && (
+            <View style={styles.loadingWrap}>
+              <Text style={{ color: colors.textSecondary, fontFamily: Fonts.sans }}>
+                در حال بارگذاری...
+              </Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
+  safe: { flex: 1 },
+  content: { paddingHorizontal: Spacing.three },
+  header: {
+    paddingTop: Spacing.four,
+    paddingBottom: Spacing.three,
   },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+  headerTitle: { fontSize: 22, fontFamily: Fonts.sans, textAlign: 'right' },
+  headerSub: { fontSize: 13, fontFamily: Fonts.sans, textAlign: 'right', marginTop: 2 },
+  errorBox: { borderRadius: Spacing.two, padding: Spacing.three, marginBottom: Spacing.three },
+  statsRow: { flexDirection: 'row-reverse', gap: Spacing.two, marginBottom: Spacing.three },
+  highlightRow: { flexDirection: 'row-reverse', gap: Spacing.two, marginVertical: Spacing.three },
+  highlight: {
+    borderRadius: Spacing.two,
+    padding: Spacing.three,
+    gap: 4,
+    alignItems: 'flex-end',
   },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
+  highlightLabel: { fontSize: 11, fontFamily: Fonts.sans },
+  highlightName: { fontSize: 16, fontFamily: Fonts.sans },
+  highlightPct: { fontSize: 15, fontFamily: Fonts.mono, fontWeight: '700' },
+  section: { marginTop: Spacing.three },
+  loadingWrap: { alignItems: 'center', marginTop: Spacing.six },
 });

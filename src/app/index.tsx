@@ -1,37 +1,229 @@
-rm -f /tmp/final.b64
-echo -n "aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlLCB1c2VDYWxsYmFjayB9IGZyb20gJ3JlYWN0JzsKaW1wb3J0IHsKICBWaWV3LAogIFRleHQsCiAgU3R5bGVTaGVldCwKICBGbGF0TGlzdCwKICBSZWZyZXNoQ29udHJvbCwKICBBbmltYXRlZCwKICBFYXNpbmcsCiAgdXNlQ29sb3JTY2hlbWUsCn0gZnJvbSAncmVhY3QtbmF0aXZlJzsKaW1wb3J0IHsgSW9uaWNvbnMgfSBmcm9tICdA" > /tmp/final.b64
-echo -n "ZXhwby92ZWN0b3ItaWNvbnMnOwppbXBvcnQgeyBDb2xvcnMsIEJyYW5kLCBGb250cywgU3BhY2luZywgQm90dG9tVGFiSW5zZXQsIE1heENvbnRlbnRXaWR0aCB9IGZyb20gJ0AvY29uc3RhbnRzL3RoZW1lJzsKCmNvbnN0IEFQSV9CQVNFID0gJ2h0dHBzOi8vYmlhcC5kYWRhc2hpLm5vL2FwaSc7Cgp0eXBlIFN0b2NrSXRlbSA9IHsKICBuYW1lOiBzdHJpbmc7CiAgY29kZTogc3RyaW5nOwogIGxh" >> /tmp/final.b64
-echo -n "c3RQcmljZT86IG51bWJlcjsKICBjbG9zaW5nUHJpY2U/OiBudW1iZXI7CiAgeWVzdGVyZGF5UHJpY2U/OiBudW1iZXI7CiAgY2hhbmdlPzogbnVtYmVyOwogIGNoYW5nZVBlcmNlbnQ/OiBzdHJpbmcgfCBudW1iZXI7CiAgZXJyb3I/OiBib29sZWFuOwp9OwoKZnVuY3Rpb24gZm9ybWF0UHJpY2Uobj86IG51bWJlcikgewogIGlmIChuID09PSB1bmRlZmluZWQgfHwgbiA9PT0gbnVsbCkgcmV0dXJu" >> /tmp/final.b64
-echo -n "ICfigJQnOwogIHJldHVybiBuLnRvTG9jYWxlU3RyaW5nKCdmYS1JUicpOwp9CgpmdW5jdGlvbiBUaWNrZXIoeyBpdGVtcywgY29sb3JzIH06IHsgaXRlbXM6IFN0b2NrSXRlbVtdOyBjb2xvcnM6IGFueSB9KSB7CiAgY29uc3Qgc2Nyb2xsWCA9IHVzZVJlZihuZXcgQW5pbWF0ZWQuVmFsdWUoMCkpLmN1cnJlbnQ7CiAgY29uc3QgW2NvbnRlbnRXaWR0aCwgc2V0Q29udGVudFdpZHRoXSA9IHVzZVN0" >> /tmp/final.b64
-echo -n "YXRlKDApOwogIGNvbnN0IFtjb250YWluZXJXaWR0aCwgc2V0Q29udGFpbmVyV2lkdGhdID0gdXNlU3RhdGUoMCk7CgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBpZiAoY29udGVudFdpZHRoIDw9IGNvbnRhaW5lcldpZHRoIHx8IGNvbnRlbnRXaWR0aCA9PT0gMCkgcmV0dXJuOwogICAgc2Nyb2xsWC5zZXRWYWx1ZShjb250YWluZXJXaWR0aCk7CiAgICBjb25zdCBhbmltID0gQW5pbWF0ZWQubG9v" >> /tmp/final.b64
-echo -n "cCgKICAgICAgQW5pbWF0ZWQudGltaW5nKHNjcm9sbFgsIHsKICAgICAgICB0b1ZhbHVlOiAtY29udGVudFdpZHRoLAogICAgICAgIGR1cmF0aW9uOiAoY29udGVudFdpZHRoICsgY29udGFpbmVyV2lkdGgpICogMTgsCiAgICAgICAgZWFzaW5nOiBFYXNpbmcubGluZWFyLAogICAgICAgIHVzZU5hdGl2ZURyaXZlcjogdHJ1ZSwKICAgICAgfSkKICAgICk7CiAgICBhbmltLnN0YXJ0KCk7CiAgICBy" >> /tmp/final.b64
-echo -n "ZXR1cm4gKCkgPT4gYW5pbS5zdG9wKCk7CiAgfSwgW2NvbnRlbnRXaWR0aCwgY29udGFpbmVyV2lkdGhdKTsKCiAgcmV0dXJuICgKICAgIDxWaWV3CiAgICAgIHN0eWxlPXtbc3R5bGVzLnRpY2tlcldyYXAsIHsgYmFja2dyb3VuZENvbG9yOiBjb2xvcnMuYmFja2dyb3VuZEVsZW1lbnQgfV19CiAgICAgIG9uTGF5b3V0PXsoZSkgPT4gc2V0Q29udGFpbmVyV2lkdGgoZS5uYXRpdmVFdmVudC5sYXlv" >> /tmp/final.b64
-echo -n "dXQud2lkdGgpfQogICAgPgogICAgICA8QW5pbWF0ZWQuVmlldwogICAgICAgIHN0eWxlPXtbc3R5bGVzLnRpY2tlclJvdywgeyB0cmFuc2Zvcm06IFt7IHRyYW5zbGF0ZVg6IHNjcm9sbFggfV0gfV19CiAgICAgICAgb25MYXlvdXQ9eyhlKSA9PiBzZXRDb250ZW50V2lkdGgoZS5uYXRpdmVFdmVudC5sYXlvdXQud2lkdGgpfQogICAgICA+CiAgICAgICAge2l0ZW1zLmNvbmNhdChpdGVtcykubWFw" >> /tmp/final.b64
-echo -n "KChpdGVtLCBpZHgpID0+IHsKICAgICAgICAgIGNvbnN0IHBjdCA9IE51bWJlcihpdGVtLmNoYW5nZVBlcmNlbnQpIHx8IDA7CiAgICAgICAgICBjb25zdCB1cCA9IHBjdCA+PSAwOwogICAgICAgICAgcmV0dXJuICgKICAgICAgICAgICAgPFZpZXcga2V5PXtpZHh9IHN0eWxlPXtzdHlsZXMudGlja2VySXRlbX0+CiAgICAgICAgICAgICAgPFRleHQgc3R5bGU9e1tzdHlsZXMudGlja2VyTmFtZSwg" >> /tmp/final.b64
-echo -n "eyBjb2xvcjogY29sb3JzLnRleHQgfV19PntpdGVtLm5hbWV9PC9UZXh0PgogICAgICAgICAgICAgIDxUZXh0IHN0eWxlPXtbc3R5bGVzLnRpY2tlclByaWNlLCB7IGNvbG9yOiBjb2xvcnMudGV4dCB9XX0+CiAgICAgICAgICAgICAgICB7Zm9ybWF0UHJpY2UoaXRlbS5jbG9zaW5nUHJpY2UpfQogICAgICAgICAgICAgIDwvVGV4dD4KICAgICAgICAgICAgICA8VmlldyBzdHlsZT17c3R5bGVzLnRp" >> /tmp/final.b64
-echo -n "Y2tlclBjdFJvd30+CiAgICAgICAgICAgICAgICA8SW9uaWNvbnMKICAgICAgICAgICAgICAgICAgbmFtZT17dXAgPyAnY2FyZXQtdXAnIDogJ2NhcmV0LWRvd24nfQogICAgICAgICAgICAgICAgICBzaXplPXsxMn0KICAgICAgICAgICAgICAgICAgY29sb3I9e3VwID8gQnJhbmQuc3RvY2tHcmVlbiA6ICcjRTU0ODREJ30KICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICAgICA8VGV4dCBz" >> /tmp/final.b64
-echo -n "dHlsZT17eyBjb2xvcjogdXAgPyBCcmFuZC5zdG9ja0dyZWVuIDogJyNFNTQ4NEQnLCBmb250U2l6ZTogMTIgfX0+CiAgICAgICAgICAgICAgICAgIHtNYXRoLmFicyhwY3QpfSUKICAgICAgICAgICAgICAgIDwvVGV4dD4KICAgICAgICAgICAgICA8L1ZpZXc+CiAgICAgICAgICAgIDwvVmlldz4KICAgICAgICAgICk7CiAgICAgICAgfSl9CiAgICAgIDwvQW5pbWF0ZWQuVmlldz4KICAgIDwvVmll" >> /tmp/final.b64
-echo -n "dz4KICApOwp9CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBTdG9ja1NjcmVlbigpIHsKICBjb25zdCBzY2hlbWUgPSB1c2VDb2xvclNjaGVtZSgpID8/ICdkYXJrJzsKICBjb25zdCBjb2xvcnMgPSBDb2xvcnNbc2NoZW1lXTsKICBjb25zdCBbZGF0YSwgc2V0RGF0YV0gPSB1c2VTdGF0ZTxTdG9ja0l0ZW1bXT4oW10pOwogIGNvbnN0IFtsb2FkaW5nLCBzZXRMb2FkaW5nXSA9IHVzZVN0YXRlKHRy" >> /tmp/final.b64
-echo -n "dWUpOwogIGNvbnN0IFtyZWZyZXNoaW5nLCBzZXRSZWZyZXNoaW5nXSA9IHVzZVN0YXRlKGZhbHNlKTsKICBjb25zdCBbZXJyb3IsIHNldEVycm9yXSA9IHVzZVN0YXRlKGZhbHNlKTsKCiAgY29uc3QgbG9hZCA9IHVzZUNhbGxiYWNrKGFzeW5jICgpID0+IHsKICAgIHRyeSB7CiAgICAgIHNldEVycm9yKGZhbHNlKTsKICAgICAgY29uc3QgcmVzID0gYXdhaXQgZmV0Y2goYCR7QVBJX0JBU0V9L3N0" >> /tmp/final.b64
-echo -n "b2NrL3dhdGNobGlzdGApOwogICAgICBjb25zdCBqc29uID0gYXdhaXQgcmVzLmpzb24oKTsKICAgICAgc2V0RGF0YShqc29uLnN5bWJvbHMgfHwgW10pOwogICAgfSBjYXRjaCAoZSkgewogICAgICBzZXRFcnJvcih0cnVlKTsKICAgIH0gZmluYWxseSB7CiAgICAgIHNldExvYWRpbmcoZmFsc2UpOwogICAgICBzZXRSZWZyZXNoaW5nKGZhbHNlKTsKICAgIH0KICB9LCBbXSk7CgogIHVzZUVmZmVj" >> /tmp/final.b64
-echo -n "dCgoKSA9PiB7CiAgICBsb2FkKCk7CiAgICBjb25zdCBpbnRlcnZhbCA9IHNldEludGVydmFsKGxvYWQsIDMwMDAwKTsKICAgIHJldHVybiAoKSA9PiBjbGVhckludGVydmFsKGludGVydmFsKTsKICB9LCBbbG9hZF0pOwoKICBjb25zdCBvblJlZnJlc2ggPSAoKSA9PiB7CiAgICBzZXRSZWZyZXNoaW5nKHRydWUpOwogICAgbG9hZCgpOwogIH07CgogIHJldHVybiAoCiAgICA8VmlldyBzdHlsZT17" >> /tmp/final.b64
-echo -n "W3N0eWxlcy5jb250YWluZXIsIHsgYmFja2dyb3VuZENvbG9yOiBjb2xvcnMuYmFja2dyb3VuZCB9XX0+CiAgICAgIDxWaWV3IHN0eWxlPXtzdHlsZXMuaGVhZGVyfT4KICAgICAgICA8VGV4dCBzdHlsZT17W3N0eWxlcy5oZWFkZXJUaXRsZSwgeyBjb2xvcjogY29sb3JzLnRleHQgfV19Ptio2YjYsdizINiq2YfYsdin2YY8L1RleHQ+CiAgICAgICAgPFRleHQgc3R5bGU9e1tzdHlsZXMuaGVhZGVy" >> /tmp/final.b64
-echo -n "U3ViLCB7IGNvbG9yOiBjb2xvcnMudGV4dFNlY29uZGFyeSB9XX0+CiAgICAgICAgICDYr9in2K/ZhyDYstmG2K/ZhyDYp9iyIFRTRVRNQwogICAgICAgIDwvVGV4dD4KICAgICAgPC9WaWV3PgoKICAgICAge2RhdGEubGVuZ3RoID4gMCAmJiA8VGlja2VyIGl0ZW1zPXtkYXRhfSBjb2xvcnM9e2NvbG9yc30gLz59CgogICAgICB7ZXJyb3IgJiYgKAogICAgICAgIDxWaWV3IHN0eWxlPXtzdHlsZXMu" >> /tmp/final.b64
-echo -n "ZXJyb3JCb3h9PgogICAgICAgICAgPFRleHQgc3R5bGU9e3sgY29sb3I6IGNvbG9ycy50ZXh0U2Vjb25kYXJ5IH19PgogICAgICAgICAgICDYr9ix24zYp9mB2Kog2K/Yp9iv2Ycg2KjYpyDYrti32Kcg2YXZiNin2KzZhyDYtNivLiDYqNix24zZhCDYqtmE2KfYtCDYr9mI2KjYp9ix2Ycg2b7Yp9uM24zZhiDYsdinINio2qnYtNuM2K8uCiAgICAgICAgICA8L1RleHQ+CiAgICAgICAgPC9WaWV3Pgog" >> /tmp/final.b64
-echo -n "ICAgICApfQoKICAgICAgPEZsYXRMaXN0CiAgICAgICAgZGF0YT17ZGF0YX0KICAgICAgICBrZXlFeHRyYWN0b3I9eyhpdGVtKSA9PiBpdGVtLmNvZGV9CiAgICAgICAgY29udGVudENvbnRhaW5lclN0eWxlPXt7CiAgICAgICAgICBwYWRkaW5nSG9yaXpvbnRhbDogU3BhY2luZy50aHJlZSwKICAgICAgICAgIHBhZGRpbmdCb3R0b206IEJvdHRvbVRhYkluc2V0ICsgU3BhY2luZy5mb3VyLAogICAg" >> /tmp/final.b64
-echo -n "ICAgICAgbWF4V2lkdGg6IE1heENvbnRlbnRXaWR0aCwKICAgICAgICAgIHdpZHRoOiAnMTAwJScsCiAgICAgICAgICBhbGlnblNlbGY6ICdjZW50ZXInLAogICAgICAgIH19CiAgICAgICAgcmVmcmVzaENvbnRyb2w9ewogICAgICAgICAgPFJlZnJlc2hDb250cm9sIHJlZnJlc2hpbmc9e3JlZnJlc2hpbmd9IG9uUmVmcmVzaD17b25SZWZyZXNofSB0aW50Q29sb3I9e0JyYW5kLnN0b2NrR3JlZW59" >> /tmp/final.b64
-echo -n "IC8+CiAgICAgICAgfQogICAgICAgIExpc3RFbXB0eUNvbXBvbmVudD17CiAgICAgICAgICAhbG9hZGluZyA/ICgKICAgICAgICAgICAgPFRleHQgc3R5bGU9e3sgY29sb3I6IGNvbG9ycy50ZXh0U2Vjb25kYXJ5LCB0ZXh0QWxpZ246ICdjZW50ZXInLCBtYXJnaW5Ub3A6IFNwYWNpbmcuZml2ZSB9fT4KICAgICAgICAgICAgICDYr9in2K/Zh+KAjNin24wg2YXZiNis2YjYryDZhtuM2LPYqgogICAg" >> /tmp/final.b64
-echo -n "ICAgICAgICA8L1RleHQ+CiAgICAgICAgICApIDogbnVsbAogICAgICAgIH0KICAgICAgICByZW5kZXJJdGVtPXsoeyBpdGVtIH0pID0+IHsKICAgICAgICAgIGNvbnN0IHBjdCA9IE51bWJlcihpdGVtLmNoYW5nZVBlcmNlbnQpIHx8IDA7CiAgICAgICAgICBjb25zdCB1cCA9IHBjdCA+PSAwOwogICAgICAgICAgcmV0dXJuICgKICAgICAgICAgICAgPFZpZXcgc3R5bGU9e1tzdHlsZXMucm93LCB7" >> /tmp/final.b64
-echo -n "IGJhY2tncm91bmRDb2xvcjogY29sb3JzLmJhY2tncm91bmRFbGVtZW50IH1dfT4KICAgICAgICAgICAgICA8VmlldyBzdHlsZT17c3R5bGVzLnJvd0xlZnR9PgogICAgICAgICAgICAgICAgPFZpZXcgc3R5bGU9e1tzdHlsZXMuZG90LCB7IGJhY2tncm91bmRDb2xvcjogQnJhbmQuc3RvY2tHcmVlbiB9XX0gLz4KICAgICAgICAgICAgICAgIDxUZXh0IHN0eWxlPXtbc3R5bGVzLnJvd05hbWUsIHsg" >> /tmp/final.b64
-echo -n "Y29sb3I6IGNvbG9ycy50ZXh0IH1dfT57aXRlbS5uYW1lfTwvVGV4dD4KICAgICAgICAgICAgICA8L1ZpZXc+CiAgICAgICAgICAgICAgPFZpZXcgc3R5bGU9e3N0eWxlcy5yb3dSaWdodH0+CiAgICAgICAgICAgICAgICA8VGV4dCBzdHlsZT17W3N0eWxlcy5yb3dQcmljZSwgeyBjb2xvcjogY29sb3JzLnRleHQgfV19PgogICAgICAgICAgICAgICAgICB7Zm9ybWF0UHJpY2UoaXRlbS5jbG9zaW5n" >> /tmp/final.b64
-echo -n "UHJpY2UpfQogICAgICAgICAgICAgICAgPC9UZXh0PgogICAgICAgICAgICAgICAgPFZpZXcgc3R5bGU9e3N0eWxlcy5wY3RCYWRnZX0+CiAgICAgICAgICAgICAgICAgIDxJb25pY29ucwogICAgICAgICAgICAgICAgICAgIG5hbWU9e3VwID8gJ2NhcmV0LXVwJyA6ICdjYXJldC1kb3duJ30KICAgICAgICAgICAgICAgICAgICBzaXplPXsxM30KICAgICAgICAgICAgICAgICAgICBjb2xvcj17dXAg" >> /tmp/final.b64
-echo -n "PyBCcmFuZC5zdG9ja0dyZWVuIDogJyNFNTQ4NEQnfQogICAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICAgICAgICA8VGV4dCBzdHlsZT17eyBjb2xvcjogdXAgPyBCcmFuZC5zdG9ja0dyZWVuIDogJyNFNTQ4NEQnLCBmb250U2l6ZTogMTMgfX0+CiAgICAgICAgICAgICAgICAgICAge01hdGguYWJzKHBjdCl9JQogICAgICAgICAgICAgICAgICA8L1RleHQ+CiAgICAgICAgICAgICAgICA8" >> /tmp/final.b64
-echo -n "L1ZpZXc+CiAgICAgICAgICAgICAgPC9WaWV3PgogICAgICAgICAgICA8L1ZpZXc+CiAgICAgICAgICApOwogICAgICAgIH19CiAgICAgIC8+CiAgICA8L1ZpZXc+CiAgKTsKfQoKY29uc3Qgc3R5bGVzID0gU3R5bGVTaGVldC5jcmVhdGUoewogIGNvbnRhaW5lcjogeyBmbGV4OiAxIH0sCiAgaGVhZGVyOiB7CiAgICBwYWRkaW5nSG9yaXpvbnRhbDogU3BhY2luZy50aHJlZSwKICAgIHBhZGRpbmdU" >> /tmp/final.b64
-echo -n "b3A6IFNwYWNpbmcuZm91ciwKICAgIHBhZGRpbmdCb3R0b206IFNwYWNpbmcudHdvLAogIH0sCiAgaGVhZGVyVGl0bGU6IHsgZm9udFNpemU6IDIyLCBmb250RmFtaWx5OiBGb250cy5zYW5zLCB0ZXh0QWxpZ246ICdyaWdodCcgfSwKICBoZWFkZXJTdWI6IHsgZm9udFNpemU6IDEzLCBmb250RmFtaWx5OiBGb250cy5zYW5zLCB0ZXh0QWxpZ246ICdyaWdodCcsIG1hcmdpblRvcDogMiB9LAogIHRp" >> /tmp/final.b64
-echo -n "Y2tlcldyYXA6IHsKICAgIGhlaWdodDogNTYsCiAgICBvdmVyZmxvdzogJ2hpZGRlbicsCiAgICBtYXJnaW5WZXJ0aWNhbDogU3BhY2luZy50d28sCiAgfSwKICB0aWNrZXJSb3c6IHsgZmxleERpcmVjdGlvbjogJ3JvdycsIHBvc2l0aW9uOiAnYWJzb2x1dGUnIH0sCiAgdGlja2VySXRlbTogewogICAgZmxleERpcmVjdGlvbjogJ3JvdycsCiAgICBhbGlnbkl0ZW1zOiAnY2VudGVyJywKICAgIHBh" >> /tmp/final.b64
-echo -n "ZGRpbmdIb3Jpem9udGFsOiBTcGFjaW5nLnRocmVlLAogICAgZ2FwOiA2LAogIH0sCiAgdGlja2VyTmFtZTogeyBmb250RmFtaWx5OiBGb250cy5zYW5zLCBmb250U2l6ZTogMTQgfSwKICB0aWNrZXJQcmljZTogeyBmb250RmFtaWx5OiBGb250cy5tb25vLCBmb250U2l6ZTogMTQgfSwKICB0aWNrZXJQY3RSb3c6IHsgZmxleERpcmVjdGlvbjogJ3JvdycsIGFsaWduSXRlbXM6ICdjZW50ZXInLCBn" >> /tmp/final.b64
-echo -n "YXA6IDIgfSwKICBlcnJvckJveDogeyBwYWRkaW5nSG9yaXpvbnRhbDogU3BhY2luZy50aHJlZSwgcGFkZGluZ1ZlcnRpY2FsOiBTcGFjaW5nLnR3byB9LAogIHJvdzogewogICAgZmxleERpcmVjdGlvbjogJ3JvdycsCiAgICBqdXN0aWZ5Q29udGVudDogJ3NwYWNlLWJldHdlZW4nLAogICAgYWxpZ25JdGVtczogJ2NlbnRlcicsCiAgICBib3JkZXJSYWRpdXM6IFNwYWNpbmcudHdvLAogICAgcGFk" >> /tmp/final.b64
-echo -n "ZGluZ0hvcml6b250YWw6IFNwYWNpbmcudGhyZWUsCiAgICBwYWRkaW5nVmVydGljYWw6IFNwYWNpbmcudGhyZWUsCiAgICBtYXJnaW5Cb3R0b206IFNwYWNpbmcudHdvLAogIH0sCiAgcm93TGVmdDogeyBmbGV4RGlyZWN0aW9uOiAncm93JywgYWxpZ25JdGVtczogJ2NlbnRlcicsIGdhcDogU3BhY2luZy50d28gfSwKICBkb3Q6IHsgd2lkdGg6IDgsIGhlaWdodDogOCwgYm9yZGVyUmFkaXVzOiA0" >> /tmp/final.b64
-echo -n "IH0sCiAgcm93TmFtZTogeyBmb250RmFtaWx5OiBGb250cy5zYW5zLCBmb250U2l6ZTogMTYgfSwKICByb3dSaWdodDogeyBhbGlnbkl0ZW1zOiAnZmxleC1lbmQnLCBnYXA6IDQgfSwKICByb3dQcmljZTogeyBmb250RmFtaWx5OiBGb250cy5tb25vLCBmb250U2l6ZTogMTUgfSwKICBwY3RCYWRnZTogeyBmbGV4RGlyZWN0aW9uOiAncm93JywgYWxpZ25JdGVtczogJ2NlbnRlcicsIGdhcDogMiB9" >> /tmp/final.b64
-echo -n "LAp9KTsK" >> /tmp/final.b64
-base64 -d /tmp/final.b64 > /root/biap-mobile/src/app/index.tsx && wc -l /root/biap-mobile/src/app/index.tsx
+import { useEffect, useRef, useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  RefreshControl,
+  Animated,
+  Easing,
+  useColorScheme,
+  SafeAreaView,
+} from 'react-native';
+import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
+import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+
+function Arrow({ up }: { up: boolean }) {
+  return (
+    <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 11, lineHeight: 14 }}>
+      {up ? '▲' : '▼'}
+    </Text>
+  );
+}
+
+function Ticker({ items, colors }: { items: StockItem[]; colors: ThemeColors }) {
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const [contentWidth, setContentWidth] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  useEffect(() => {
+    if (contentWidth <= containerWidth || contentWidth === 0) return;
+    scrollX.setValue(containerWidth);
+    const anim = Animated.loop(
+      Animated.timing(scrollX, {
+        toValue: -contentWidth,
+        duration: (contentWidth + containerWidth) * 18,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [contentWidth, containerWidth, scrollX]);
+
+  return (
+    <View
+      style={[styles.tickerWrap, { backgroundColor: colors.backgroundElement }]}
+      onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+    >
+      <Animated.View
+        style={[styles.tickerRow, { transform: [{ translateX: scrollX }] }]}
+        onLayout={(e) => setContentWidth(e.nativeEvent.layout.width)}
+      >
+        {items.concat(items).map((item, idx) => {
+          const pct = parsePct(item.changePercent);
+          const up = pct >= 0;
+          return (
+            <View key={idx} style={styles.tickerItem}>
+              <Text style={[styles.tickerName, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[styles.tickerPrice, { color: colors.text }]}>
+                {formatPrice(item.closingPrice)}
+              </Text>
+              <View style={styles.tickerPctRow}>
+                <Arrow up={up} />
+                <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 12 }}>
+                  {Math.abs(pct).toFixed(2)}٪
+                </Text>
+              </View>
+            </View>
+          );
+        })}
+      </Animated.View>
+    </View>
+  );
+}
+
+export default function StockScreen() {
+  const scheme = useColorScheme() ?? 'dark';
+  const colors = Colors[scheme];
+  const [data, setData] = useState<StockItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setError(false);
+      const symbols = await fetchWatchlist();
+      setData(symbols);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const interval = setInterval(load, 30_000);
+    return () => clearInterval(interval);
+  }, [load]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    load();
+  };
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={styles.header}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>بورس تهران</Text>
+          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+            داده زنده از TSETMC
+          </Text>
+        </View>
+
+        {data.length > 0 && <Ticker items={data} colors={colors} />}
+
+        {error && (
+          <View style={styles.errorBox}>
+            <Text style={{ color: colors.textSecondary, textAlign: 'right' }}>
+              دریافت داده با خطا مواجه شد. برای تلاش دوباره پایین را بکشید.
+            </Text>
+          </View>
+        )}
+
+        <FlatList
+          data={data}
+          keyExtractor={(item) => item.code}
+          contentContainerStyle={{
+            paddingHorizontal: Spacing.three,
+            paddingBottom: BottomTabInset + Spacing.four,
+            maxWidth: MaxContentWidth,
+            width: '100%',
+            alignSelf: 'center',
+          }}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={Brand.stockGreen}
+            />
+          }
+          ListEmptyComponent={
+            !loading ? (
+              <Text
+                style={{
+                  color: colors.textSecondary,
+                  textAlign: 'center',
+                  marginTop: Spacing.five,
+                  fontFamily: Fonts.sans,
+                }}
+              >
+                داده‌ای موجود نیست
+              </Text>
+            ) : null
+          }
+          renderItem={({ item }) => {
+            const pct = parsePct(item.changePercent);
+            const up = pct >= 0;
+            return (
+              <View style={[styles.row, { backgroundColor: colors.backgroundElement }]}>
+                <View style={styles.rowLeft}>
+                  <View style={[styles.dot, { backgroundColor: Brand.stockGreen }]} />
+                  <Text style={[styles.rowName, { color: colors.text }]}>{item.name}</Text>
+                </View>
+                <View style={styles.rowRight}>
+                  <Text style={[styles.rowPrice, { color: colors.text }]}>
+                    {formatPrice(item.closingPrice)}
+                  </Text>
+                  <View style={styles.pctBadge}>
+                    <Arrow up={up} />
+                    <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 13 }}>
+                      {Math.abs(pct).toFixed(2)}٪
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            );
+          }}
+        />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  container: { flex: 1 },
+  header: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.four,
+    paddingBottom: Spacing.two,
+  },
+  headerTitle: { fontSize: 22, fontFamily: Fonts.sans, textAlign: 'right' },
+  headerSub: { fontSize: 13, fontFamily: Fonts.sans, textAlign: 'right', marginTop: 2 },
+  tickerWrap: {
+    height: 48,
+    overflow: 'hidden',
+    marginVertical: Spacing.two,
+  },
+  tickerRow: { flexDirection: 'row', position: 'absolute', top: 0, bottom: 0, alignItems: 'center' },
+  tickerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.three,
+    gap: 6,
+  },
+  tickerName: { fontFamily: Fonts.sans, fontSize: 13 },
+  tickerPrice: { fontFamily: Fonts.mono, fontSize: 13 },
+  tickerPctRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  errorBox: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderRadius: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  rowLeft: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  rowName: { fontFamily: Fonts.sans, fontSize: 16 },
+  rowRight: { alignItems: 'flex-end', gap: 4 },
+  rowPrice: { fontFamily: Fonts.mono, fontSize: 15 },
+  pctBadge: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+});

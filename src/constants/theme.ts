@@ -1,5 +1,3 @@
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
 export const Colors = {
@@ -20,6 +18,7 @@ export const Colors = {
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColors = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
 export const Brand = {
   saffron: '#E7A33E',
