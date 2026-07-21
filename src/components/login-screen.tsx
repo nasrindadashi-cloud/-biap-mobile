@@ -3,8 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Pla
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Colors, Brand, Fonts } from '@/constants/theme';
-
-const API_BASE = 'https://biap.dadashi.no/api';
+import { API_BASE } from '@/lib/api';
 
 type Props = { onLogin: () => void };
 
@@ -37,7 +36,7 @@ export default function LoginScreen({ onLogin }: Props) {
       await AsyncStorage.setItem('accessToken', data.accessToken);
       await AsyncStorage.setItem('user', JSON.stringify(data.user));
       onLogin();
-    } catch (e) {
+    } catch {
       setErrorMsg('اتصال به سرور برقرار نشد');
     } finally {
       setLoading(false);
