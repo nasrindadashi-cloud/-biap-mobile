@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -139,8 +139,6 @@ const pctStyles = StyleSheet.create({
 });
 
 function DataTable({ items, colors }: { items: StockItem[]; colors: ThemeColors }) {
-  const sorted = [...items].sort((a, b) => (b.closingPrice ?? 0) - (a.closingPrice ?? 0));
-
   return (
     <View style={[tableStyles.wrap, { backgroundColor: colors.backgroundElement }]}>
       <Text style={[tableStyles.title, { color: colors.text }]}>جدول کامل داده‌ها</Text>
@@ -153,11 +151,11 @@ function DataTable({ items, colors }: { items: StockItem[]; colors: ThemeColors 
         <Text style={[tableStyles.cell, { color: colors.textSecondary }]}>تغییر</Text>
       </View>
 
-      {sorted.map((item, i) => {
+      {items.map((item, i) => {
         const pct = parsePct(item.changePercent);
         const up = pct >= 0;
         const diff = (item.closingPrice ?? 0) - (item.yesterdayPrice ?? 0);
-        const isLast = i === sorted.length - 1;
+        const isLast = i === items.length - 1;
 
         return (
           <View
@@ -285,6 +283,12 @@ export default function DataScreen() {
   const [error, setError] = useState(false);
   const [exporting, setExporting] = useState(false);
 
+  // Memoize to avoid recomputing on every render
+  const sortedByPrice = useMemo(
+    () => [...stocks].sort((a, b) => (b.closingPrice ?? 0) - (a.closingPrice ?? 0)),
+    [stocks]
+  );
+
   const load = useCallback(async () => {
     try {
       setError(false);
@@ -368,7 +372,7 @@ export default function DataScreen() {
               <StatSummary items={stocks} colors={colors} />
               <BarChart items={stocks} colors={colors} />
               <PctChart items={stocks} colors={colors} />
-              <DataTable items={stocks} colors={colors} />
+              <DataTable items={sortedByPrice} colors={colors} />
             </>
           )}
         </View>

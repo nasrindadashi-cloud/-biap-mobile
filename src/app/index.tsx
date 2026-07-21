@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -89,9 +89,12 @@ export default function StockScreen() {
   const [query, setQuery] = useState('');
   const marketStatus = marketStatusLabel();
 
-  const filtered = query.trim()
-    ? data.filter((s) => s.name.includes(query) || s.code.includes(query))
-    : data;
+  const filtered = useMemo(() =>
+    query.trim()
+      ? data.filter((s) => s.name.includes(query) || s.code.includes(query))
+      : data,
+    [data, query]
+  );
 
   const load = useCallback(async () => {
     try {

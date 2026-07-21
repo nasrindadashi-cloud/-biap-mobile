@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,13 @@ import {
 } from 'react-native';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+
+type SortKey = 'pct' | 'price' | 'name';
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: 'pct', label: 'تغییر٪' },
+  { key: 'price', label: 'قیمت' },
+  { key: 'name', label: 'نام' },
+];
 
 type MarketSummary = {
   total: number;
@@ -219,7 +226,6 @@ export default function BizDevScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
-  type SortKey = 'pct' | 'price' | 'name';
   const [sortKey, setSortKey] = useState<SortKey>('pct');
 
   const load = useCallback(async () => {
@@ -246,22 +252,26 @@ export default function BizDevScreen() {
     load();
   };
 
-  const summary = computeSummary(stocks);
-  const byPct = [...stocks].sort((a, b) => parsePct(b.changePercent) - parsePct(a.changePercent));
-  const gainers = byPct.filter((s) => parsePct(s.changePercent) > 0);
-  const losers = [...byPct].reverse().filter((s) => parsePct(s.changePercent) < 0);
+  const summary = useMemo(() => computeSummary(stocks), [stocks]);
 
-  const sortedAll = [...stocks].sort((a, b) => {
-    if (sortKey === 'pct') return parsePct(b.changePercent) - parsePct(a.changePercent);
-    if (sortKey === 'price') return (b.closingPrice ?? 0) - (a.closingPrice ?? 0);
-    return a.name.localeCompare(b.name, 'fa');
-  });
+  const gainers = useMemo(() => {
+    const byPct = [...stocks].sort((a, b) => parsePct(b.changePercent) - parsePct(a.changePercent));
+    return byPct.filter((s) => parsePct(s.changePercent) > 0);
+  }, [stocks]);
 
-  const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-    { key: 'pct', label: 'تغییر٪' },
-    { key: 'price', label: 'قیمت' },
-    { key: 'name', label: 'نام' },
-  ];
+  const losers = useMemo(() => {
+    const byPct = [...stocks].sort((a, b) => parsePct(a.changePercent) - parsePct(b.changePercent));
+    return byPct.filter((s) => parsePct(s.changePercent) < 0);
+  }, [stocks]);
+
+  const sortedAll = useMemo(() =>
+    [...stocks].sort((a, b) => {
+      if (sortKey === 'pct') return parsePct(b.changePercent) - parsePct(a.changePercent);
+      if (sortKey === 'price') return (b.closingPrice ?? 0) - (a.closingPrice ?? 0);
+      return a.name.localeCompare(b.name, 'fa');
+    }),
+    [stocks, sortKey]
+  );
 
   const avgUp = summary.avgChange >= 0;
 
