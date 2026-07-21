@@ -10,6 +10,7 @@ import {
   useColorScheme,
   SafeAreaView,
   Pressable,
+  TextInput,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
@@ -85,7 +86,12 @@ export default function StockScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const [countdown, setCountdown] = useState(30);
+  const [query, setQuery] = useState('');
   const marketStatus = marketStatusLabel();
+
+  const filtered = query.trim()
+    ? data.filter((s) => s.name.includes(query) || s.code.includes(query))
+    : data;
 
   const load = useCallback(async () => {
     try {
@@ -133,6 +139,16 @@ export default function StockScreen() {
 
         {data.length > 0 && <Ticker items={data} colors={colors} />}
 
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="جستجوی نماد..."
+          placeholderTextColor={colors.textSecondary}
+          style={[styles.searchBox, { backgroundColor: colors.backgroundElement, color: colors.text, borderColor: colors.backgroundSelected }]}
+          textAlign="right"
+          returnKeyType="search"
+        />
+
         {error && (
           <View style={styles.errorBox}>
             <Text style={{ color: colors.textSecondary, textAlign: 'right' }}>
@@ -142,7 +158,7 @@ export default function StockScreen() {
         )}
 
         <FlatList
-          data={data}
+          data={filtered}
           keyExtractor={(item) => item.code}
           contentContainerStyle={{
             paddingHorizontal: Spacing.three,
@@ -234,6 +250,7 @@ const styles = StyleSheet.create({
   tickerName: { fontFamily: Fonts.sans, fontSize: 13 },
   tickerPrice: { fontFamily: Fonts.mono, fontSize: 13 },
   tickerPctRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  searchBox: { marginHorizontal: Spacing.three, marginBottom: Spacing.two, borderWidth: 1, borderRadius: Spacing.two, paddingHorizontal: Spacing.three, paddingVertical: 10, fontSize: 14, fontFamily: Fonts.sans },
   errorBox: { paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
   row: {
     flexDirection: 'row',
