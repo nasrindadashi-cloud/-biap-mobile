@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
 import { StockRowSkeleton } from '@/components/skeleton';
+import { marketStatusLabel } from '@/lib/market-hours';
 
 function Arrow({ up }: { up: boolean }) {
   return (
@@ -83,6 +84,8 @@ export default function StockScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
+  const [countdown, setCountdown] = useState(30);
+  const marketStatus = marketStatusLabel();
 
   const load = useCallback(async () => {
     try {
@@ -99,8 +102,9 @@ export default function StockScreen() {
 
   useEffect(() => {
     load();
-    const interval = setInterval(load, 30_000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => { load(); setCountdown(30); }, 30_000);
+    const tick = setInterval(() => setCountdown((c) => (c > 0 ? c - 1 : 30)), 1_000);
+    return () => { clearInterval(interval); clearInterval(tick); };
   }, [load]);
 
   const onRefresh = () => {
@@ -112,10 +116,19 @@ export default function StockScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>بورس تهران</Text>
-          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
-            داده زنده از TSETMC
-          </Text>
+          <View style={styles.headerTop}>
+            <View style={[styles.marketPill, { backgroundColor: marketStatus.open ? '#1a3d2b' : colors.backgroundElement }]}>
+              <View style={[styles.marketDot, { backgroundColor: marketStatus.open ? Brand.stockGreen : colors.textSecondary }]} />
+              <Text style={[styles.marketLabel, { color: marketStatus.open ? Brand.stockGreen : colors.textSecondary }]}>
+                {marketStatus.label}
+              </Text>
+            </View>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>بورس تهران</Text>
+          </View>
+          <View style={styles.headerBottom}>
+            <Text style={[styles.countdown, { color: colors.textSecondary }]}>بروزرسانی در {countdown}ث</Text>
+            <Text style={[styles.headerSub, { color: colors.textSecondary }]}>داده زنده از TSETMC</Text>
+          </View>
         </View>
 
         {data.length > 0 && <Ticker items={data} colors={colors} />}
@@ -198,8 +211,14 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.four,
     paddingBottom: Spacing.two,
   },
+  headerTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+  headerBottom: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   headerTitle: { fontSize: 22, fontFamily: Fonts.sans, textAlign: 'right' },
-  headerSub: { fontSize: 13, fontFamily: Fonts.sans, textAlign: 'right', marginTop: 2 },
+  headerSub: { fontSize: 12, fontFamily: Fonts.sans, textAlign: 'right' },
+  marketPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
+  marketDot: { width: 6, height: 6, borderRadius: 3 },
+  marketLabel: { fontSize: 12, fontFamily: Fonts.sans },
+  countdown: { fontSize: 12, fontFamily: Fonts.mono },
   tickerWrap: {
     height: 48,
     overflow: 'hidden',
