@@ -115,6 +115,7 @@ export default function StockScreen() {
 
   const onRefresh = () => {
     setRefreshing(true);
+    setCountdown(30);
     load();
   };
 

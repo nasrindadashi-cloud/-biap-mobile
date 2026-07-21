@@ -20,12 +20,10 @@ type UserData = {
 };
 
 function Avatar({ name, colors }: { name: string; colors: ThemeColors }) {
-  const initials = name
-    .split(' ')
-    .map((w) => w[0] ?? '')
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+  const words = name.trim().split(/\s+/);
+  const initials = words.length > 1
+    ? (words[0][0] ?? '') + (words[1][0] ?? '')
+    : (name[0] ?? '');
 
   return (
     <View style={[avatarStyles.circle, { backgroundColor: Brand.saffron }]}>

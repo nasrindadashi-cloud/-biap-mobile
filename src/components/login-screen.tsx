@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Colors, Brand, Fonts } from '@/constants/theme';
@@ -9,7 +9,8 @@ const API_BASE = 'https://biap.dadashi.no/api';
 type Props = { onLogin: () => void };
 
 export default function LoginScreen({ onLogin }: Props) {
-  const colors = Colors.dark;
+  const scheme = useColorScheme() ?? 'dark';
+  const colors = Colors[scheme];
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

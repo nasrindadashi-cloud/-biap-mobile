@@ -12,6 +12,7 @@ import {
 import { useLocalSearchParams, router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+import { StockRowSkeleton } from '@/components/skeleton';
 
 function BackButton({ colors }: { colors: ThemeColors }) {
   return (
@@ -164,6 +165,8 @@ export default function StockDetailScreen() {
   const colors = Colors[scheme];
 
   const [item, setItem] = useState<StockItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -171,7 +174,11 @@ export default function StockDetailScreen() {
       const all = await fetchWatchlist();
       const found = all.find((s) => s.code === code) ?? null;
       setItem(found);
+      setNotFound(found === null);
+    } catch {
+      // keep previous item if refresh fails
     } finally {
+      setLoading(false);
       setRefreshing(false);
     }
   }, [code]);
@@ -199,13 +206,24 @@ export default function StockDetailScreen() {
           <Text style={[styles.headerLabel, { color: colors.textSecondary }]}>جزئیات نماد</Text>
         </View>
 
-        {!item ? (
-          <View style={styles.center}>
-            <Text style={{ color: colors.textSecondary, fontFamily: Fonts.sans }}>
-              در حال بارگذاری...
-            </Text>
+        {loading ? (
+          <View style={{ paddingTop: Spacing.two }}>
+            {[1, 2, 3].map((i) => <StockRowSkeleton key={i} />)}
           </View>
-        ) : (
+        ) : notFound ? (
+          <View style={styles.center}>
+            <Text style={[styles.notFoundTitle, { color: colors.text }]}>نماد یافت نشد</Text>
+            <Text style={[styles.notFoundSub, { color: colors.textSecondary }]}>
+              این نماد در watchlist شما وجود ندارد
+            </Text>
+            <Pressable
+              onPress={() => router.back()}
+              style={[styles.notFoundBtn, { backgroundColor: colors.backgroundElement }]}
+            >
+              <Text style={[styles.notFoundBtnText, { color: colors.text }]}>← بازگشت</Text>
+            </Pressable>
+          </View>
+        ) : item ? (
           <>
             <PriceCard item={item} colors={colors} />
 
@@ -232,7 +250,7 @@ export default function StockDetailScreen() {
               داده‌ها از TSETMC · هر ۳۰ ثانیه به‌روز می‌شود
             </Text>
           </>
-        )}
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -248,7 +266,11 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
   },
   headerLabel: { fontFamily: Fonts.sans, fontSize: 13 },
-  center: { alignItems: 'center', marginTop: Spacing.six },
+  center: { alignItems: 'center', marginTop: Spacing.six, gap: Spacing.two },
+  notFoundTitle: { fontFamily: Fonts.sans, fontSize: 20 },
+  notFoundSub: { fontFamily: Fonts.sans, fontSize: 14, textAlign: 'center', paddingHorizontal: Spacing.four },
+  notFoundBtn: { marginTop: Spacing.three, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two, borderRadius: Spacing.two },
+  notFoundBtnText: { fontFamily: Fonts.sans, fontSize: 15 },
   table: { borderRadius: Spacing.two, padding: Spacing.three, marginTop: Spacing.three },
   tableTitle: { fontFamily: Fonts.sans, fontSize: 15, textAlign: 'right', marginBottom: Spacing.two },
   disclaimer: { fontFamily: Fonts.sans, fontSize: 11, textAlign: 'center', marginTop: Spacing.three },

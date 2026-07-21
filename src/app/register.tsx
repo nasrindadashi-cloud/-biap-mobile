@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
+  useColorScheme,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing } from '@/constants/theme';
@@ -18,7 +19,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 type Props = { onLogin?: () => void };
 
 export default function RegisterScreen({ onLogin }: Props) {
-  const colors = Colors.dark;
+  const scheme = useColorScheme() ?? 'dark';
+  const colors = Colors[scheme];
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
