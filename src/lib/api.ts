@@ -25,12 +25,18 @@ async function getHeaders(): Promise<Record<string, string>> {
   };
 }
 
-export async function fetchWatchlist(): Promise<StockItem[]> {
-  const headers = await getHeaders();
-  const res = await fetch(`${API_BASE}/stock/watchlist`, { headers });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json: WatchlistResponse = await res.json();
-  return json.symbols ?? [];
+export async function fetchWatchlist(timeoutMs = 10_000): Promise<StockItem[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const headers = await getHeaders();
+    const res = await fetch(`${API_BASE}/stock/watchlist`, { headers, signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json: WatchlistResponse = await res.json();
+    return json.symbols ?? [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function formatPrice(n?: number): string {
