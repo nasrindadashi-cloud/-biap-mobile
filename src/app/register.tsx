@@ -80,7 +80,7 @@ export default function RegisterScreen({ onLogin }: Props) {
         </Text>
         <Pressable
           style={[styles.button, { backgroundColor: Brand.saffron }]}
-          onPress={() => router.replace('/')}
+          onPress={() => router.back()}
         >
           <Text style={styles.buttonText}>ورود به حساب</Text>
         </Pressable>
