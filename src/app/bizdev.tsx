@@ -7,6 +7,7 @@ import {
   RefreshControl,
   useColorScheme,
   SafeAreaView,
+  Pressable,
 } from 'react-native';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
@@ -218,6 +219,8 @@ export default function BizDevScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
+  type SortKey = 'pct' | 'price' | 'name';
+  const [sortKey, setSortKey] = useState<SortKey>('pct');
 
   const load = useCallback(async () => {
     try {
@@ -247,6 +250,18 @@ export default function BizDevScreen() {
   const byPct = [...stocks].sort((a, b) => parsePct(b.changePercent) - parsePct(a.changePercent));
   const gainers = byPct.filter((s) => parsePct(s.changePercent) > 0);
   const losers = [...byPct].reverse().filter((s) => parsePct(s.changePercent) < 0);
+
+  const sortedAll = [...stocks].sort((a, b) => {
+    if (sortKey === 'pct') return parsePct(b.changePercent) - parsePct(a.changePercent);
+    if (sortKey === 'price') return (b.closingPrice ?? 0) - (a.closingPrice ?? 0);
+    return a.name.localeCompare(b.name, 'fa');
+  });
+
+  const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+    { key: 'pct', label: 'تغییر٪' },
+    { key: 'price', label: 'قیمت' },
+    { key: 'name', label: 'نام' },
+  ];
 
   const avgUp = summary.avgChange >= 0;
 
@@ -371,14 +386,30 @@ export default function BizDevScreen() {
                 </View>
               )}
 
-              {/* All stocks by price */}
+              {/* All stocks — sortable */}
               <View style={styles.section}>
-                <SectionHeader title="همه نمادها — بر اساس قیمت" colors={colors} />
-                {[...stocks]
-                  .sort((a, b) => (b.closingPrice ?? 0) - (a.closingPrice ?? 0))
-                  .map((s, i) => (
-                    <RankRow key={s.code} item={s} rank={i + 1} colors={colors} />
-                  ))}
+                <View style={sortStyles.row}>
+                  <SectionHeader title="همه نمادها" colors={colors} />
+                  <View style={sortStyles.pills}>
+                    {SORT_OPTIONS.map(({ key, label }) => (
+                      <Pressable
+                        key={key}
+                        onPress={() => setSortKey(key)}
+                        style={[
+                          sortStyles.pill,
+                          { backgroundColor: sortKey === key ? Brand.bizBlue : colors.backgroundElement },
+                        ]}
+                      >
+                        <Text style={[sortStyles.pillText, { color: sortKey === key ? '#fff' : colors.textSecondary }]}>
+                          {label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+                {sortedAll.map((s, i) => (
+                  <RankRow key={s.code} item={s} rank={i + 1} colors={colors} />
+                ))}
               </View>
             </>
           )}
@@ -419,4 +450,11 @@ const styles = StyleSheet.create({
   highlightPct: { fontSize: 15, fontFamily: Fonts.mono, fontWeight: '700' },
   section: { marginTop: Spacing.three },
   loadingWrap: { alignItems: 'center', marginTop: Spacing.six },
+});
+
+const sortStyles = StyleSheet.create({
+  row: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.two },
+  pills: { flexDirection: 'row', gap: Spacing.one },
+  pill: { paddingHorizontal: Spacing.two, paddingVertical: 4, borderRadius: Spacing.five },
+  pillText: { fontFamily: Fonts.sans, fontSize: 12 },
 });
