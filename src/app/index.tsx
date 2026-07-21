@@ -9,7 +9,9 @@ import {
   Easing,
   useColorScheme,
   SafeAreaView,
+  Pressable,
 } from 'react-native';
+import { router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
 
@@ -160,6 +162,10 @@ export default function StockScreen() {
             const pct = parsePct(item.changePercent);
             const up = pct >= 0;
             return (
+              <Pressable
+                onPress={() => router.push(`/stock/${item.code}`)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+              >
               <View style={[styles.row, { backgroundColor: colors.backgroundElement }]}>
                 <View style={styles.rowLeft}>
                   <View style={[styles.dot, { backgroundColor: Brand.stockGreen }]} />
@@ -177,6 +183,7 @@ export default function StockScreen() {
                   </View>
                 </View>
               </View>
+              </Pressable>
             );
           }}
         />

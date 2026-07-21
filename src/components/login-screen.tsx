@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Colors, Brand } from '@/constants/theme';
+import { router } from 'expo-router';
+import { Colors, Brand, Fonts } from '@/constants/theme';
 
 const API_BASE = 'https://biap.dadashi.no/api';
 
@@ -82,7 +83,7 @@ export default function LoginScreen({ onLogin }: Props) {
         {loading ? <ActivityIndicator color="#0B1220" /> : <Text style={styles.buttonText}>ورود</Text>}
       </Pressable>
 
-      <Pressable>
+      <Pressable onPress={() => router.push('/register')}>
         <Text style={[styles.link, { color: colors.textSecondary }]}>حساب کاربری ندارید؟ ثبت‌نام</Text>
       </Pressable>
     </KeyboardAvoidingView>
@@ -92,10 +93,10 @@ export default function LoginScreen({ onLogin }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   logo: { fontSize: 40, fontWeight: '900', letterSpacing: 2 },
-  subtitle: { fontSize: 14, marginTop: 8, textAlign: 'center' },
-  input: { width: '100%', borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 14, textAlign: 'right', fontSize: 16 },
+  subtitle: { fontSize: 14, marginTop: 8, textAlign: 'center', fontFamily: Fonts.sans },
+  input: { width: '100%', borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 14, textAlign: 'right', fontSize: 16, fontFamily: Fonts.sans },
   button: { width: '100%', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 8 },
-  buttonText: { color: '#0B1220', fontSize: 16, fontWeight: '700' },
-  link: { marginTop: 20, fontSize: 13 },
-  error: { color: '#E15B5B', fontSize: 13, marginBottom: 8, textAlign: 'center' },
+  buttonText: { color: '#0B1220', fontSize: 16, fontWeight: '700', fontFamily: Fonts.sans },
+  link: { marginTop: 20, fontSize: 13, fontFamily: Fonts.sans },
+  error: { color: '#E15B5B', fontSize: 13, marginBottom: 8, textAlign: 'center', fontFamily: Fonts.sans },
 });
