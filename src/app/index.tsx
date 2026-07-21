@@ -14,6 +14,7 @@ import {
 import { router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+import { StockRowSkeleton } from '@/components/skeleton';
 
 function Arrow({ up }: { up: boolean }) {
   return (
@@ -145,18 +146,15 @@ export default function StockScreen() {
             />
           }
           ListEmptyComponent={
-            !loading ? (
-              <Text
-                style={{
-                  color: colors.textSecondary,
-                  textAlign: 'center',
-                  marginTop: Spacing.five,
-                  fontFamily: Fonts.sans,
-                }}
-              >
+            loading ? (
+              <View style={{ paddingTop: Spacing.two }}>
+                {[1, 2, 3, 4, 5].map((i) => <StockRowSkeleton key={i} />)}
+              </View>
+            ) : (
+              <Text style={{ color: colors.textSecondary, textAlign: 'center', marginTop: Spacing.five, fontFamily: Fonts.sans }}>
                 داده‌ای موجود نیست
               </Text>
-            ) : null
+            )
           }
           renderItem={({ item }) => {
             const pct = parsePct(item.changePercent);

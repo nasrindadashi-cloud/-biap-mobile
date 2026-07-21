@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -15,25 +15,17 @@ export function AnimatedSplashOverlay() {
   if (!visible) return null;
 
   const splashKeyframe = new Keyframe({
-    0: {
-      transform: [{ scale: 1 }],
-      opacity: 1,
-    },
-    20: {
-      opacity: 1,
-    },
-    70: {
-      opacity: 0,
-      easing: Easing.elastic(0.7),
-    },
-    100: {
-      opacity: 0,
-      transform: [{ scale: 1 }],
-      easing: Easing.elastic(0.7),
-    },
+    0: { opacity: 1 },
+    60: { opacity: 1 },
+    100: { opacity: 0, easing: Easing.out(Easing.ease) },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const logoContent = (
+    <View style={styles.biapLogoWrap}>
+      <Text style={styles.biapLogoText}>BIAP</Text>
+      <Text style={styles.biapLogoSub}>پلتفرم هوشمند مالی</Text>
+    </View>
+  );
 
   return animate ? (
     <Animated.View
@@ -43,8 +35,9 @@ export function AnimatedSplashOverlay() {
           scheduleOnRN(setVisible, false);
         }
       })}
-      style={styles.splashOverlay}>
-      {image}
+      style={styles.splashOverlay}
+    >
+      {logoContent}
     </Animated.View>
   ) : (
     <View
@@ -53,8 +46,9 @@ export function AnimatedSplashOverlay() {
           setAnimate(true);
         });
       }}
-      style={styles.splashOverlay}>
-      {image}
+      style={styles.splashOverlay}
+    >
+      {logoContent}
     </View>
   );
 }
@@ -140,9 +134,12 @@ const styles = StyleSheet.create({
   },
   splashOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#208AEF',
+    backgroundColor: '#0B1220',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,
   },
+  biapLogoWrap: { alignItems: 'center', gap: 12 },
+  biapLogoText: { fontSize: 52, fontWeight: '900', color: '#E7A33E', letterSpacing: 4 },
+  biapLogoSub: { fontSize: 16, color: '#8B93A7', letterSpacing: 1 },
 });
