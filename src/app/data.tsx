@@ -7,7 +7,12 @@ import {
   RefreshControl,
   useColorScheme,
   SafeAreaView,
+  Pressable,
+  Alert,
+  Platform,
 } from 'react-native';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
 
@@ -240,6 +245,36 @@ const sumStyles = StyleSheet.create({
   val: { fontFamily: Fonts.mono, fontSize: 13, fontWeight: '700' },
 });
 
+async function exportCSV(stocks: StockItem[]) {
+  const header = 'نام,کد,قیمت پایانی,آخرین قیمت,قیمت دیروز,تغییر,درصد تغییر\n';
+  const rows = stocks
+    .map((s) =>
+      [s.name, s.code, s.closingPrice ?? '', s.lastPrice ?? '', s.yesterdayPrice ?? '', s.change ?? '', s.changePercent ?? ''].join(',')
+    )
+    .join('\n');
+  const csv = header + rows;
+
+  if (Platform.OS === 'web') {
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'biap-data.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
+
+  const uri = `${FileSystem.documentDirectory}biap-data.csv`;
+  await FileSystem.writeAsStringAsync(uri, csv, { encoding: FileSystem.EncodingType.UTF8 });
+  const canShare = await Sharing.isAvailableAsync();
+  if (canShare) {
+    await Sharing.shareAsync(uri, { mimeType: 'text/csv', dialogTitle: 'خروجی CSV داده‌های بازار' });
+  } else {
+    Alert.alert('ذخیره شد', `فایل CSV در مسیر زیر ذخیره شد:\n${uri}`);
+  }
+}
+
 export default function DataScreen() {
   const scheme = useColorScheme() ?? 'dark';
   const colors = Colors[scheme];
@@ -248,6 +283,7 @@ export default function DataScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -313,6 +349,22 @@ export default function DataScreen() {
 
           {!loading && stocks.length > 0 && (
             <>
+              <Pressable
+                style={({ pressed }) => [
+                  exportStyles.btn,
+                  { backgroundColor: Brand.dataViolet, opacity: pressed || exporting ? 0.7 : 1 },
+                ]}
+                disabled={exporting}
+                onPress={async () => {
+                  setExporting(true);
+                  try { await exportCSV(stocks); } catch { Alert.alert('خطا', 'خروجی CSV ناموفق بود'); }
+                  finally { setExporting(false); }
+                }}
+              >
+                <Text style={exportStyles.btnText}>
+                  {exporting ? 'در حال خروجی...' : '⬇ خروجی CSV'}
+                </Text>
+              </Pressable>
               <StatSummary items={stocks} colors={colors} />
               <BarChart items={stocks} colors={colors} />
               <PctChart items={stocks} colors={colors} />
@@ -336,4 +388,9 @@ const styles = StyleSheet.create({
   headerSub: { fontSize: 13, fontFamily: Fonts.sans, textAlign: 'right', marginTop: 2 },
   errorBox: { borderRadius: Spacing.two, padding: Spacing.three, marginBottom: Spacing.three },
   loadingWrap: { alignItems: 'center', marginTop: Spacing.six },
+});
+
+const exportStyles = StyleSheet.create({
+  btn: { borderRadius: Spacing.two, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignItems: 'center', marginBottom: Spacing.three },
+  btnText: { color: '#fff', fontFamily: Fonts.sans, fontSize: 14, fontWeight: '700' },
 });
