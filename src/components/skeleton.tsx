@@ -17,7 +17,7 @@ export function SkeletonBox({ style }: { style?: ViewStyle }) {
     return () => anim.stop();
   }, [opacity]);
 
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
   return (

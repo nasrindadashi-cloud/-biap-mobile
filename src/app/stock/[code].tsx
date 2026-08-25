@@ -11,8 +11,9 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, ThemeColors } from '@/constants/theme';
-import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+import { fetchWatchlist, fetchRecommendation, formatPrice, parsePct, Recommendation, StockItem } from '@/lib/api';
 import { StockRowSkeleton } from '@/components/skeleton';
+import { RecommendationCard } from '@/components/recommendation-card';
 
 function BackButton({ colors }: { colors: ThemeColors }) {
   return (
@@ -51,7 +52,7 @@ function PriceCard({
 }) {
   const pct = parsePct(item.changePercent);
   const up = pct >= 0;
-  const accent = up ? Brand.stockGreen : '#E5484D';
+  const accent = up ? Brand.stockGreen : Brand.negative;
   const diff = (item.closingPrice ?? 0) - (item.yesterdayPrice ?? 0);
 
   return (
@@ -136,7 +137,7 @@ function MiniBarChart({ item, colors }: { item: StockItem; colors: ThemeColors }
                     height: `${max > 0 ? (p.value / max) * 100 : 4}%`,
                     backgroundColor: p.label === 'دیروز'
                       ? colors.textSecondary
-                      : up ? Brand.stockGreen : '#E5484D',
+                      : up ? Brand.stockGreen : Brand.negative,
                   },
                 ]}
               />
@@ -161,10 +162,11 @@ const chartStyles = StyleSheet.create({
 
 export default function StockDetailScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
   const [item, setItem] = useState<StockItem | null>(null);
+  const [rec, setRec] = useState<Recommendation | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -175,6 +177,14 @@ export default function StockDetailScreen() {
       const found = all.find((s) => s.code === code) ?? null;
       setItem(found);
       setNotFound(found === null);
+      if (found) {
+        // Additive and best-effort: the recommendation endpoint may not be
+        // deployed yet, fetchRecommendation resolves to null rather than
+        // throwing, and the rest of the screen doesn't wait on it.
+        fetchRecommendation(found.code).then(setRec);
+      } else {
+        setRec(null);
+      }
     } catch {
       // keep previous item if refresh fails
     } finally {
@@ -191,7 +201,7 @@ export default function StockDetailScreen() {
 
   const pct = item ? parsePct(item.changePercent) : 0;
   const up = pct >= 0;
-  const accent = up ? Brand.stockGreen : '#E5484D';
+  const accent = up ? Brand.stockGreen : Brand.negative;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
@@ -244,6 +254,8 @@ export default function StockDetailScreen() {
               />
               <InfoRow label="کد نماد" value={item.code} colors={colors} />
             </View>
+
+            {rec ? <RecommendationCard rec={rec} colors={colors} /> : null}
 
             {/* Disclaimer */}
             <Text style={[styles.disclaimer, { color: colors.textSecondary }]}>
