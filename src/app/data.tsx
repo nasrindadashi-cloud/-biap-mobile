@@ -49,7 +49,7 @@ function BarChart({
                     barStyles.bar,
                     {
                       height: `${Math.max(heightPct, 4)}%`,
-                      backgroundColor: up ? Brand.stockGreen : '#E5484D',
+                      backgroundColor: up ? Brand.stockGreen : Brand.negative,
                     },
                   ]}
                 />
@@ -87,7 +87,7 @@ function PctChart({ items, colors }: { items: StockItem[]; colors: ThemeColors }
         const pct = parsePct(item.changePercent);
         const up = pct >= 0;
         const barWidth = (Math.abs(pct) / absMax) * 100;
-        const color = up ? Brand.stockGreen : '#E5484D';
+        const color = up ? Brand.stockGreen : Brand.negative;
 
         return (
           <View key={item.code} style={pctStyles.row}>
@@ -175,7 +175,7 @@ function DataTable({ items, colors }: { items: StockItem[]; colors: ThemeColors 
             <Text style={[tableStyles.cell, { color: colors.text }]}>
               {formatPrice(item.closingPrice)}
             </Text>
-            <Text style={[tableStyles.cell, { color: up ? Brand.stockGreen : '#E5484D' }]}>
+            <Text style={[tableStyles.cell, { color: up ? Brand.stockGreen : Brand.negative }]}>
               {diff >= 0 ? '+' : ''}{formatPrice(diff)}
             </Text>
           </View>
@@ -274,7 +274,7 @@ async function exportCSV(stocks: StockItem[]) {
 }
 
 export default function DataScreen() {
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
   const [stocks, setStocks] = useState<StockItem[]>([]);

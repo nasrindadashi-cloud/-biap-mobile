@@ -26,14 +26,14 @@ function Avatar({ name, colors }: { name: string; colors: ThemeColors }) {
     : (name[0] ?? '');
 
   return (
-    <View style={[avatarStyles.circle, { backgroundColor: Brand.saffron }]}>
+    <View style={[avatarStyles.circle, { backgroundColor: Brand.primary }]}>
       <Text style={avatarStyles.text}>{initials || '؟'}</Text>
     </View>
   );
 }
 const avatarStyles = StyleSheet.create({
   circle: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
-  text: { color: '#0B1220', fontSize: 28, fontWeight: '700' },
+  text: { color: '#fff', fontSize: 28, fontWeight: '700' },
 });
 
 function InfoCard({
@@ -64,7 +64,7 @@ const infoStyles = StyleSheet.create({
 });
 
 export default function ProfileScreen() {
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
   const logout = useLogout();
 
@@ -182,5 +182,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: Spacing.two,
   },
-  logoutText: { color: '#E5484D', fontFamily: Fonts.sans, fontSize: 16, fontWeight: '700' },
+  logoutText: { color: Brand.negative, fontFamily: Fonts.sans, fontSize: 16, fontWeight: '700' },
 });

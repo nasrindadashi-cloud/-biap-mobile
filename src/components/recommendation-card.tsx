@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { Brand, Fonts, Spacing, ThemeColors } from '@/constants/theme';
 import { Recommendation, previewPaperOrder, submitPaperOrder } from '@/lib/api';
+import { recordLocalOrder } from '@/lib/order-history';
 
 const CALL_LABEL: Record<string, string> = { BUY: 'خرید', SELL: 'فروش', HOLD: 'نگهداری' };
 
 function callColor(call: string) {
   if (call === 'BUY') return Brand.stockGreen;
-  if (call === 'SELL') return '#E5484D';
+  if (call === 'SELL') return Brand.negative;
   return Brand.dataViolet;
 }
 
@@ -44,6 +45,7 @@ export function RecommendationCard({ rec, colors }: { rec: Recommendation; color
       setSim({ status: 'error', message: submitted.message });
       return;
     }
+    recordLocalOrder(submitted.receipt);
     if (submitted.receipt.status === 'PAPER_FILLED') {
       setSim({ status: 'filled', note: submitted.receipt.note ?? 'شبیه‌سازی انجام شد' });
     } else {
@@ -132,12 +134,12 @@ export function RecommendationCard({ rec, colors }: { rec: Recommendation; color
           <Text style={[styles.simResult, { color: colors.textSecondary }]}>{sim.note}</Text>
         ) : null}
         {sim.status === 'rejected' ? (
-          <Text style={[styles.simResult, { color: '#E5484D' }]}>
+          <Text style={[styles.simResult, { color: Brand.negative }]}>
             رد شد توسط ریسک: {sim.reasons.join('؛ ')}
           </Text>
         ) : null}
         {sim.status === 'error' ? (
-          <Text style={[styles.simResult, { color: '#E5484D' }]}>{sim.message}</Text>
+          <Text style={[styles.simResult, { color: Brand.negative }]}>{sim.message}</Text>
         ) : null}
       </View>
     </View>

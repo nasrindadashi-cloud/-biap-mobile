@@ -52,7 +52,7 @@ function PriceCard({
 }) {
   const pct = parsePct(item.changePercent);
   const up = pct >= 0;
-  const accent = up ? Brand.stockGreen : '#E5484D';
+  const accent = up ? Brand.stockGreen : Brand.negative;
   const diff = (item.closingPrice ?? 0) - (item.yesterdayPrice ?? 0);
 
   return (
@@ -137,7 +137,7 @@ function MiniBarChart({ item, colors }: { item: StockItem; colors: ThemeColors }
                     height: `${max > 0 ? (p.value / max) * 100 : 4}%`,
                     backgroundColor: p.label === 'دیروز'
                       ? colors.textSecondary
-                      : up ? Brand.stockGreen : '#E5484D',
+                      : up ? Brand.stockGreen : Brand.negative,
                   },
                 ]}
               />
@@ -162,7 +162,7 @@ const chartStyles = StyleSheet.create({
 
 export default function StockDetailScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
   const [item, setItem] = useState<StockItem | null>(null);
@@ -201,7 +201,7 @@ export default function StockDetailScreen() {
 
   const pct = item ? parsePct(item.changePercent) : 0;
   const up = pct >= 0;
-  const accent = up ? Brand.stockGreen : '#E5484D';
+  const accent = up ? Brand.stockGreen : Brand.negative;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>

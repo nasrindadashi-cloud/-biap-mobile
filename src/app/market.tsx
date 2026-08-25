@@ -20,7 +20,7 @@ import { marketStatusLabel } from '@/lib/market-hours';
 
 function Arrow({ up }: { up: boolean }) {
   return (
-    <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 11, lineHeight: 14 }}>
+    <Text style={{ color: up ? Brand.stockGreen : Brand.negative, fontSize: 11, lineHeight: 14 }}>
       {up ? '▲' : '▼'}
     </Text>
   );
@@ -66,7 +66,7 @@ function Ticker({ items, colors }: { items: StockItem[]; colors: ThemeColors }) 
               </Text>
               <View style={styles.tickerPctRow}>
                 <Arrow up={up} />
-                <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 12 }}>
+                <Text style={{ color: up ? Brand.stockGreen : Brand.negative, fontSize: 12 }}>
                   {Math.abs(pct).toFixed(2)}٪
                 </Text>
               </View>
@@ -78,8 +78,8 @@ function Ticker({ items, colors }: { items: StockItem[]; colors: ThemeColors }) 
   );
 }
 
-export default function StockScreen() {
-  const scheme = useColorScheme() ?? 'dark';
+export default function MarketScreen() {
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
   const [data, setData] = useState<StockItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -208,7 +208,7 @@ export default function StockScreen() {
                   </Text>
                   <View style={styles.pctBadge}>
                     <Arrow up={up} />
-                    <Text style={{ color: up ? Brand.stockGreen : '#E5484D', fontSize: 13 }}>
+                    <Text style={{ color: up ? Brand.stockGreen : Brand.negative, fontSize: 13 }}>
                       {Math.abs(pct).toFixed(2)}٪
                     </Text>
                   </View>
