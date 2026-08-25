@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Colors, Brand, Fonts, Spacing, BottomTabInset, MaxContentWidth, ThemeColors } from '@/constants/theme';
 import { fetchWatchlist, formatPrice, parsePct, StockItem } from '@/lib/api';
+import { computeMarketSummary } from '@/lib/market-stats';
 
 type SortKey = 'pct' | 'price' | 'name';
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
@@ -18,46 +19,6 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'price', label: 'قیمت' },
   { key: 'name', label: 'نام' },
 ];
-
-type MarketSummary = {
-  total: number;
-  gainers: number;
-  losers: number;
-  unchanged: number;
-  avgChange: number;
-  topGainer: StockItem | null;
-  topLoser: StockItem | null;
-};
-
-function computeSummary(items: StockItem[]): MarketSummary {
-  let gainers = 0, losers = 0, unchanged = 0, sumPct = 0;
-  let topGainer: StockItem | null = null;
-  let topLoser: StockItem | null = null;
-
-  for (const s of items) {
-    const pct = parsePct(s.changePercent);
-    sumPct += pct;
-    if (pct > 0) {
-      gainers++;
-      if (!topGainer || pct > parsePct(topGainer.changePercent)) topGainer = s;
-    } else if (pct < 0) {
-      losers++;
-      if (!topLoser || pct < parsePct(topLoser.changePercent)) topLoser = s;
-    } else {
-      unchanged++;
-    }
-  }
-
-  return {
-    total: items.length,
-    gainers,
-    losers,
-    unchanged,
-    avgChange: items.length ? sumPct / items.length : 0,
-    topGainer,
-    topLoser,
-  };
-}
 
 function StatCard({
   label,
@@ -114,7 +75,7 @@ function SentimentBar({
       <View style={sentStyles.bar}>
         <View style={[sentStyles.seg, { flex: gPct, backgroundColor: Brand.stockGreen }]} />
         <View style={[sentStyles.seg, { flex: uPct, backgroundColor: colors.textSecondary }]} />
-        <View style={[sentStyles.seg, { flex: lPct, backgroundColor: '#E5484D' }]} />
+        <View style={[sentStyles.seg, { flex: lPct, backgroundColor: Brand.negative }]} />
       </View>
       <View style={sentStyles.legend}>
         <View style={sentStyles.legendItem}>
@@ -130,7 +91,7 @@ function SentimentBar({
           </Text>
         </View>
         <View style={sentStyles.legendItem}>
-          <View style={[sentStyles.dot, { backgroundColor: '#E5484D' }]} />
+          <View style={[sentStyles.dot, { backgroundColor: Brand.negative }]} />
           <Text style={[sentStyles.legendText, { color: colors.textSecondary }]}>
             منفی {losers}
           </Text>
@@ -162,7 +123,7 @@ function RankRow({
 }) {
   const pct = parsePct(item.changePercent);
   const up = pct >= 0;
-  const accentColor = up ? Brand.stockGreen : '#E5484D';
+  const accentColor = up ? Brand.stockGreen : Brand.negative;
 
   return (
     <View style={[rankStyles.row, { backgroundColor: colors.backgroundElement }]}>
@@ -219,7 +180,7 @@ const sectionStyles = StyleSheet.create({
 });
 
 export default function BizDevScreen() {
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
   const [stocks, setStocks] = useState<StockItem[]>([]);
@@ -252,7 +213,7 @@ export default function BizDevScreen() {
     load();
   };
 
-  const summary = useMemo(() => computeSummary(stocks), [stocks]);
+  const summary = useMemo(() => computeMarketSummary(stocks), [stocks]);
 
   const gainers = useMemo(() => {
     const byPct = [...stocks].sort((a, b) => parsePct(b.changePercent) - parsePct(a.changePercent));
@@ -315,7 +276,7 @@ export default function BizDevScreen() {
                 <StatCard
                   label="میانگین تغییر"
                   value={`${avgUp ? '▲' : '▼'} ${Math.abs(summary.avgChange).toFixed(2)}٪`}
-                  accent={avgUp ? Brand.stockGreen : '#E5484D'}
+                  accent={avgUp ? Brand.stockGreen : Brand.negative}
                   colors={colors}
                 />
                 <StatCard
@@ -362,13 +323,13 @@ export default function BizDevScreen() {
                     <View
                       style={[styles.highlight, { backgroundColor: '#3d1a1a', flex: 1 }]}
                     >
-                      <Text style={[styles.highlightLabel, { color: '#E5484D' }]}>
+                      <Text style={[styles.highlightLabel, { color: Brand.negative }]}>
                         بیشترین افت
                       </Text>
                       <Text style={[styles.highlightName, { color: colors.text }]}>
                         {summary.topLoser.name}
                       </Text>
-                      <Text style={[styles.highlightPct, { color: '#E5484D' }]}>
+                      <Text style={[styles.highlightPct, { color: Brand.negative }]}>
                         ▼ {Math.abs(parsePct(summary.topLoser.changePercent)).toFixed(2)}٪
                       </Text>
                     </View>
