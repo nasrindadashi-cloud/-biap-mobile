@@ -6,9 +6,9 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
-import { Pressable, useColorScheme, View, StyleSheet, Text } from 'react-native';
+import { Image, Pressable, useColorScheme, View, StyleSheet, Text } from 'react-native';
 
-import { Colors, Brand, Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Colors, Brand, Fonts, MaxContentWidth, Spacing, BiapLogo } from '@/constants/theme';
 
 export default function AppTabs() {
   return (
@@ -16,14 +16,23 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="stock" href="/" asChild>
-            <TabButton accent={Brand.stockGreen}>بورس</TabButton>
+          <TabTrigger name="home" href="/" asChild>
+            <TabButton accent={Brand.primary}>خانه</TabButton>
           </TabTrigger>
-          <TabTrigger name="bizdev" href="/bizdev" asChild>
-            <TabButton accent={Brand.bizBlue}>کسب‌وکار</TabButton>
+          <TabTrigger name="market" href="/market" asChild>
+            <TabButton accent={Brand.positive}>بازار</TabButton>
           </TabTrigger>
-          <TabTrigger name="data" href="/data" asChild>
-            <TabButton accent={Brand.dataViolet}>داده</TabButton>
+          <TabTrigger name="orders" href="/orders" asChild>
+            <TabButton accent={Brand.warning}>سفارش‌ها</TabButton>
+          </TabTrigger>
+          <TabTrigger name="portfolio" href="/portfolio" asChild>
+            <TabButton accent={Brand.secondary}>پرتفوی</TabButton>
+          </TabTrigger>
+          <TabTrigger name="kiasha" href="/kiasha" asChild>
+            <TabButton accent={Brand.primary}>کیاشا</TabButton>
+          </TabTrigger>
+          <TabTrigger name="more" href="/more" asChild>
+            <TabButton>بیشتر</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -34,7 +43,7 @@ export default function AppTabs() {
 type TabButtonProps = TabTriggerSlotProps & { accent?: string; children?: React.ReactNode };
 
 export function TabButton({ children, isFocused, accent, ...props }: TabButtonProps) {
-    const scheme = useColorScheme() ?? 'dark';
+    const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme ?? 'dark'];
 
   return (
@@ -45,7 +54,7 @@ export function TabButton({ children, isFocused, accent, ...props }: TabButtonPr
           {
             backgroundColor: isFocused ? colors.backgroundSelected : 'transparent',
             borderBottomWidth: 2,
-            borderBottomColor: isFocused ? (accent ?? Brand.saffron) : 'transparent',
+            borderBottomColor: isFocused ? (accent ?? Brand.primary) : 'transparent',
           },
         ]}
       >
@@ -63,13 +72,13 @@ export function TabButton({ children, isFocused, accent, ...props }: TabButtonPr
 }
 
 export function CustomTabList(props: TabListProps) {
-    const scheme = useColorScheme() ?? 'dark';
+    const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme ?? 'dark'];
 
   return (
     <View style={[styles.tabListContainer, { backgroundColor: colors.background, borderTopColor: colors.backgroundElement }]}>
       <View style={[styles.innerContainer, { maxWidth: MaxContentWidth }]}>
-        <Text style={[styles.brandText, { color: Brand.saffron }]}>BIAP</Text>
+        <Image source={BiapLogo} style={styles.brandLogo} resizeMode="contain" />
         <View style={styles.tabs}>{props.children}</View>
       </View>
     </View>
@@ -92,10 +101,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     gap: Spacing.two,
   },
-  brandText: {
-    fontFamily: Fonts.sans,
-    fontSize: 16,
-    fontWeight: '900',
+  brandLogo: {
+    width: 64,
+    height: 22,
     marginLeft: 'auto',
   },
   tabs: {

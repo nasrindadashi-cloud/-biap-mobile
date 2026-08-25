@@ -10,52 +10,72 @@ function TabIcon({ symbol, size }: { symbol: string; size: number }) {
 type Props = { onLogout: () => void };
 
 export default function AppTabs({ onLogout }: Props) {
-  const scheme = useColorScheme() ?? 'dark';
+  const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
   return (
     <LogoutContext.Provider value={onLogout}>
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarStyle: { backgroundColor: colors.background },
-          tabBarLabelStyle: { fontFamily: 'Vazirmatn_400Regular' },
+          tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.backgroundSelected },
+          tabBarLabelStyle: { fontFamily: 'Vazirmatn_400Regular', fontSize: 10.5 },
         }}
       >
         <Tabs.Screen
           name="index"
           options={{
-            title: 'بورس',
-            tabBarActiveTintColor: Brand.stockGreen,
+            title: 'خانه',
+            tabBarActiveTintColor: Brand.primary,
+            tabBarIcon: ({ size }) => <TabIcon symbol="🏠" size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="market"
+          options={{
+            title: 'بازار',
+            tabBarActiveTintColor: Brand.positive,
             tabBarIcon: ({ size }) => <TabIcon symbol="📈" size={size} />,
           }}
         />
         <Tabs.Screen
-          name="bizdev"
+          name="orders"
           options={{
-            title: 'کسب‌وکار',
-            tabBarActiveTintColor: Brand.bizBlue,
+            title: 'سفارش‌ها',
+            tabBarActiveTintColor: Brand.warning,
+            tabBarIcon: ({ size }) => <TabIcon symbol="🧾" size={size} />,
+          }}
+        />
+        <Tabs.Screen
+          name="portfolio"
+          options={{
+            title: 'پرتفوی',
+            tabBarActiveTintColor: Brand.secondary,
             tabBarIcon: ({ size }) => <TabIcon symbol="💼" size={size} />,
           }}
         />
         <Tabs.Screen
-          name="data"
+          name="kiasha"
           options={{
-            title: 'داده',
-            tabBarActiveTintColor: Brand.dataViolet,
-            tabBarIcon: ({ size }) => <TabIcon symbol="📊" size={size} />,
+            title: 'کیاشا',
+            tabBarActiveTintColor: Brand.primary,
+            tabBarIcon: ({ size }) => <TabIcon symbol="🤖" size={size} />,
           }}
         />
         <Tabs.Screen
-          name="profile"
+          name="more"
           options={{
-            title: 'حساب',
-            tabBarActiveTintColor: Brand.saffron,
-            tabBarIcon: ({ size }) => <TabIcon symbol="👤" size={size} />,
+            title: 'بیشتر',
+            tabBarActiveTintColor: colors.text,
+            tabBarIcon: ({ size }) => <TabIcon symbol="☰" size={size} />,
           }}
         />
-        {/* Hide the stock detail screen from the tab bar */}
+
+        {/* Reachable by navigation, hidden from the tab bar */}
         <Tabs.Screen name="stock/[code]" options={{ href: null }} />
         <Tabs.Screen name="register" options={{ href: null }} />
+        <Tabs.Screen name="bizdev" options={{ href: null }} />
+        <Tabs.Screen name="data" options={{ href: null }} />
+        <Tabs.Screen name="profile" options={{ href: null }} />
       </Tabs>
     </LogoutContext.Provider>
   );
